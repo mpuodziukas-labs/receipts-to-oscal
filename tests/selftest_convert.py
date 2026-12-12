@@ -19,6 +19,7 @@ def input_error(t, proc, label, needle=None):
 
 
 def happy(t):
+    # covers: R1
     proc, doc = conv(GOOD)
     t.eq(proc.returncode, 0, "happy rc")
     t.eq(statuses(doc), {"cm-3": "satisfied", "si-7": "satisfied"}, "happy statuses")
@@ -26,6 +27,7 @@ def happy(t):
 
 
 def missing_receipt(t):
+    # covers: R2, R6
     proc, doc = conv({"a.txt": kv("gate-a", 0, FRESH)})
     t.eq(proc.returncode, 0, "missing: report still produced")
     t.eq(statuses(doc)["si-7"], "not-assessed", "missing receipt is not-assessed")
@@ -36,6 +38,7 @@ def missing_receipt(t):
 
 
 def stale(t):
+    # covers: R3
     _, doc = conv({"a.txt": kv("gate-a", 0, STALE), "b.txt": kv("gate-b", 0, FRESH)})
     t.eq(statuses(doc)["cm-3"], "not-satisfied", "stale receipt is not-satisfied")
     f = [x for x in result(doc)["findings"] if x["target"]["target-id"] == "cm-3"][0]
@@ -47,6 +50,7 @@ def stale(t):
 
 
 def bad_rc_and_future(t):
+    # covers: R3
     _, doc = conv({"a.txt": kv("gate-a", 1, FRESH), "b.txt": kv("gate-b", 0, FRESH)})
     t.eq(statuses(doc)["cm-3"], "not-satisfied", "rc 1 is not-satisfied")
     _, doc = conv({"a.txt": kv("gate-a", 2, STALE), "b.txt": kv("gate-b", 0, FRESH)})
@@ -57,6 +61,7 @@ def bad_rc_and_future(t):
 
 
 def malformed(t):
+    # covers: R5
     cases = {
         "missing field": "gate=gate-a\nrc=0\nts=%s\n" % FRESH,
         "rc not integer": kv("gate-a", "abc", FRESH),
@@ -76,6 +81,7 @@ def malformed(t):
 
 
 def empty_inputs(t):
+    # covers: R5
     proc, _ = conv({})
     input_error(t, proc, "empty receipts dir", "0 receipts")
     proc, _ = conv({".hidden": kv("gate-a", 0, FRESH)})
@@ -89,6 +95,7 @@ def empty_inputs(t):
 
 
 def bad_maps(t):
+    # covers: R5
     head = "framework\tcontrol_id\tgate\n"
     bad = {
         "unknown framework": head + "PCI\tCM-3\tgate-a\n",
@@ -104,6 +111,7 @@ def bad_maps(t):
 
 
 def formats_and_hashes(t):
+    # covers: R9
     files = {
         "a.json": json.dumps({"gate": "gate-a", "rc": 0, "ts": FRESH, "sha": SHA}),
         "b.tsv": "gate\trc\tts\tsha\ngate-b\t0\t%s\t%s\n" % (FRESH, SHA),
@@ -119,6 +127,7 @@ def formats_and_hashes(t):
 
 
 def multi_gate_and_history(t):
+    # covers: R1, R3, R4
     mp = MAP + "NIST-800-53r5\tSA-11\tgate-a\tx\nNIST-800-53r5\tSA-11\tgate-c\tx\n"
     _, doc = conv(GOOD, mapping=mp)
     t.eq(statuses(doc)["sa-11"], "not-assessed", "one of two gates missing: not-assessed")
@@ -134,6 +143,7 @@ def multi_gate_and_history(t):
 
 
 def output_properties(t):
+    # covers: R7
     p1, d1 = conv(GOOD)
     p2, _ = conv(GOOD)
     t.eq(p1.stdout, p2.stdout, "same inputs and --now give byte-identical output")
