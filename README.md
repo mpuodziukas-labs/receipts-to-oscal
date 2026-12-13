@@ -207,3 +207,5 @@ docs/CONTROL-MAPPING.md  docs/LIMITS.md  check.py  check.sh  .github/workflows/c
 ```
 
 CI runs `./check.sh` on every push with read-only permissions and a pinned checkout action.
+
+Requirements: Python 3, pytest
