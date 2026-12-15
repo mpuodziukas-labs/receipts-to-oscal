@@ -1,6 +1,6 @@
 # receipts-to-oscal
 
-Proves: gate receipts become an OSCAL 1.1.x assessment-results document with a hash chain over the evidence, and the verifier exits 1 on any tamper. Verify in 60s: `bash check.sh`.
+Shows: gate receipts become an OSCAL 1.1.x assessment-results document with a hash chain over the evidence, and the verifier exits 1 on any tamper. Run it in 60s: `bash check.sh`.
 
 Turns the receipts your automated gates already write (gate name, exit code, timestamp, commit sha)
 into an OSCAL 1.1.x assessment-results document, with a hash chain over the evidence and a verifier
@@ -18,7 +18,7 @@ What is missing is a small, boring, checkable step between "the gate ran" and "t
 evidence": the receipt, its age, its hash, and a machine-readable statement of which controls it
 supports and which have nothing.
 
-## What it proves
+## What it shows
 
 1. Every control in the map gets exactly one finding, derived from receipts only:
    `satisfied`, `not-satisfied` or `not-assessed`.
@@ -166,7 +166,7 @@ Not in scope, and not proven:
   forger cannot write (a signed commit, a CI log, a ticket) to anchor it.
 - **That a receipt is true.** A receipt is a text file. Anything that can write the receipts
   directory can write a passing one. The tool checks the receipt's shape, age and exit code.
-- **That the gate tests the right thing.** `rc=0` from a gate that always exits 0 proves nothing.
+- **That the gate tests the right thing.** `rc=0` from a gate that always exits 0 shows nothing.
 - **Control implementation or effectiveness.** One passing gate does not mean a control is
   implemented. Mapping gates to controls is a judgment that this repo does not make for you.
 - **Schema validity.** The stdlib validator checks the fields this tool emits. It is not the OSCAL
