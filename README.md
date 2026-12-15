@@ -18,6 +18,12 @@ What is missing is a small, boring, checkable step between "the gate ran" and "t
 evidence": the receipt, its age, its hash, and a machine-readable statement of which controls it
 supports and which have nothing.
 
+## Quickstart
+
+```sh
+make test
+```
+
 ## What it shows
 
 1. Every control in the map gets exactly one finding, derived from receipts only:
