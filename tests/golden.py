@@ -11,6 +11,7 @@ OUT = os.path.join(EX, "out", "assessment-results.json")
 
 
 def golden(t):
+    # covers: R7, R8, R9, R11
     regen = tool("receipts-to-oscal", os.path.join(EX, "receipts"), os.path.join(EX, "control-map.tsv"), "--now", NOW)
     t.eq(regen.returncode, 0, "example regenerates")
     with open(OUT) as fh:

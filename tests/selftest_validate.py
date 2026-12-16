@@ -30,6 +30,7 @@ def rejects(t, label, edit, needle="structural: FAIL"):
 
 
 def accepts(t):
+    # covers: R11
     with built() as (doc, _):
         p = validate(doc)
     n = p.stdout.split("structural: ")[1].split("/")[0] if "structural: " in p.stdout else "0"
@@ -39,6 +40,7 @@ def accepts(t):
 
 
 def required_keys(t):
+    # covers: R11
     ar = lambda d: d["assessment-results"]
     rejects(t, "missing metadata", lambda d: ar(d).pop("metadata"))
     rejects(t, "missing import-ap", lambda d: ar(d).pop("import-ap"))
@@ -50,6 +52,7 @@ def required_keys(t):
 
 
 def values(t):
+    # covers: R11
     ar = lambda d: d["assessment-results"]
     rejects(t, "uuid not a uuid", lambda d: ar(d).update(uuid="not-a-uuid"))
     rejects(t, "uuid version 1", lambda d: ar(d).update(uuid="6ba7b810-9dad-11d1-80b4-00c04fd430c8"))
@@ -70,6 +73,7 @@ def values(t):
 
 
 def trestle(t):
+    # covers: R12
     with built() as (doc, _):
         installed = importlib.util.find_spec("trestle") is not None
         p = validate(doc)
@@ -87,6 +91,7 @@ def trestle(t):
 
 
 def usage(t):
+    # covers: R11
     t.eq(tool("oscal-validate").returncode, 2, "no argument: rc 2")
 
 

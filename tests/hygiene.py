@@ -31,6 +31,7 @@ def scan(root):
 
 
 def planted(t):
+    # covers: R14
     with tempfile.TemporaryDirectory() as d:
         write(os.path.join(d, "clean.md"), "plain text\n")
         t.eq(scan(d), (1, []), "clean tree passes")
@@ -43,6 +44,7 @@ def planted(t):
 
 
 def repo(t):
+    # covers: R14
     n, problems = scan(ROOT)
     t.check(n > 0, "repo scan saw files (%d)" % n)
     t.eq(problems, [], "repo is ASCII-only and path-clean")

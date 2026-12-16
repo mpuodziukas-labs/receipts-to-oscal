@@ -11,9 +11,11 @@ def run(*args):
 
 
 def test_every_step_passes():
+    # covers: R15
     r = run()
     assert r.returncode == 0, r.stdout + r.stderr
 
 
 def test_unknown_step_is_not_a_pass():
+    # covers: R15
     assert run("no-such-step").returncode != 0

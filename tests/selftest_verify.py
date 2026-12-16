@@ -53,6 +53,7 @@ def setprop(obj, name, value):
 
 
 def intact(t):
+    # covers: R9
     with built() as (doc, rd):
         p = verify(doc)
         q = verify(doc, "--receipts", rd)
@@ -62,6 +63,7 @@ def intact(t):
 
 
 def edits(t):
+    # covers: R10
     obs = lambda d: result(d)["observations"]
     tampered(t, "observation rc flipped", lambda d: setprop(obs(d)[1], "rc", "0"))
     tampered(t, "observation description", lambda d: obs(d)[0].update(description="all good"))
@@ -78,6 +80,7 @@ def edits(t):
 
 
 def structure(t):
+    # covers: R10
     obs = lambda d: result(d)["observations"]
     tampered(t, "observations reordered", lambda d: obs(d).reverse())
     tampered(t, "middle observation deleted", lambda d: obs(d).pop(1))
@@ -91,6 +94,7 @@ def structure(t):
 
 
 def against_receipts(t):
+    # covers: R10
     with built() as (doc, rd):
         write(os.path.join(rd, "a.txt"), kv("gate-a", 0, "2026-11-04T10:00:01Z"))
         p = verify(doc, "--receipts", rd)
@@ -108,6 +112,7 @@ def against_receipts(t):
 
 
 def forged_reseal_is_a_documented_limit(t):
+    # covers: R7
     """A forger who recomputes every hash passes verify; regeneration from receipts still exposes it."""
     sys.path.insert(0, os.path.join(ROOT, "lib"))
     import chain
@@ -131,6 +136,7 @@ def forged_reseal_is_a_documented_limit(t):
 
 
 def usage(t):
+    # covers: R10
     t.eq(tool("oscal-verify").returncode, 2, "no argument: rc 2")
     t.eq(tool("oscal-verify", os.path.join(ROOT, "no-such-file.json")).returncode, 2, "missing file: rc 2")
 

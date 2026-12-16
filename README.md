@@ -1,22 +1,17 @@
 # receipts-to-oscal
 
-Shows: gate receipts become an OSCAL 1.1.x assessment-results document with a hash chain over the evidence, and the verifier exits 1 on any tamper. Run it in 60s: `bash check.sh`.
+Shows: gate receipts become an OSCAL 1.1.x assessment-results document with a hash chain over the evidence, and the verifier exits 1 on any tamper. The verifier exits 1 on each tamper case in `tests/selftest_verify.py` (edited, reordered or deleted observations, findings, metadata and chain values, and edited receipt files when `--receipts` is given). Replacing the whole chain plus the receipts is not detected without an external anchor; see [docs/LIMITS.md](docs/LIMITS.md). Run it in 60s: `bash check.sh`.
 
 Turns the receipts your automated gates already write (gate name, exit code, timestamp, commit sha)
 into an OSCAL 1.1.x assessment-results document, with a hash chain over the evidence and a verifier
-that exits 1 on any tamper. Python 3 standard library and bash only. Nothing to install.
+that exits 1 on the tamper cases its tests cover. Python 3 standard library and bash only. Nothing to install.
 
 This is a mapping, not an attestation or audit opinion. It records what gate receipts say and which
 controls they are mapped to. It does not say a control is implemented, effective or compliant.
 
-## The problem
+## The failure it targets
 
-Evidence for continuous compliance is usually collected by hand: a screenshot of a green pipeline, a
-spreadsheet row, a pasted log. Screenshots rot, nobody can re-derive them, and an auditor cannot tell
-a current result from a six-month-old one. The gates already exist and already return an exit code.
-What is missing is a small, boring, checkable step between "the gate ran" and "the control has
-evidence": the receipt, its age, its hash, and a machine-readable statement of which controls it
-supports and which have nothing.
+A control is marked as evidenced by a screenshot or pasted log that nobody can re-derive and whose age is unknown. The step this repo adds sits between "the gate ran" and "the control has evidence": the receipt, its age, its hash, and a machine-readable statement of which controls it supports and which have nothing.
 
 ## Quickstart
 
@@ -67,6 +62,8 @@ The fixtures include the failure cases: missing receipt, stale receipt, rc not 0
 malformed receipts (nine shapes plus binary), empty receipts directory, bad control maps, and a dozen
 tampered documents.
 
+The requirements are in [SPEC.md](SPEC.md); `python3 tools/spec_trace.py --table` prints the test that covers each one.
+
 ## Using it
 
 ```
@@ -84,7 +81,7 @@ Dotfiles and subdirectories in the receipts directory are ignored.
 Exit codes of `receipts-to-oscal`: 0 report written, 1 `--require-all` and a gap, 2 bad input, 3 the
 tool's own output failed its structural check.
 
-Real output on the bundled example (assessed at `2026-11-05T00:00:00Z`, 7 receipts, 8 controls):
+Output on the bundled example (assessed at `2026-11-05T00:00:00Z`, 7 receipts, 8 controls):
 
 ```
 $ bin/receipts-to-oscal examples/receipts examples/control-map.tsv --now 2026-11-05T00:00:00Z -o out.json
@@ -118,7 +115,7 @@ TAMPER head: chain-head does not match the document
 oscal-verify: FAIL            (exit 1)
 ```
 
-## How an auditor reproduces it in 2 minutes
+## Reproducing it from the bundled example
 
 1. Read the three inputs: `examples/receipts/`, `examples/control-map.tsv`, and the assessment time in
    the document (`assessed-at` and `max-age-hours` in the result props).
@@ -153,13 +150,13 @@ A control with several gates is satisfied only when every one of its gates has a
 receipt. A failure outranks a gap: one failing gate makes the control `not-satisfied` even if
 another gate has no receipt.
 
-## Honesty statement
+## Limits
 
 - Every count in this README is reproduced by `python3 check.py` on a fresh clone. No number is entered by hand.
 - The fixtures plant every failure case listed above, and the mutation harness breaks the tool 24 ways. The selftests must catch every one, or the check fails.
 - A control with no evidence is reported as a gap, never as a pass.
 
-## Limitations and threat model
+## Threat model
 
 In scope: someone edits the OSCAL file after generation, edits or swaps a receipt, drops or reorders
 observations, reports a gap as a pass, or leaves a stale or failing result looking current.

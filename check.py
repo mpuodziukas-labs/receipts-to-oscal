@@ -6,6 +6,8 @@
 
 Selftests run in parallel; output is printed in a fixed order. Exit 0 only if every selected
 step passed and at least one step ran. 'trestle' status is printed by the validate step.
+A full run also runs tests/test_spec_trace.py (every SPEC.md requirement has a tagged test); it prints
+nothing when green and 'RED: spec' with the reason when not.
 """
 import os
 import subprocess
@@ -30,6 +32,15 @@ def finish(proc):
     return proc.returncode
 
 
+def spec_ok():
+    proc = start("test_spec_trace.py")
+    out, err = proc.communicate()
+    if proc.returncode != 0:
+        sys.stdout.write(out)
+        sys.stderr.write(err)
+    return proc.returncode == 0
+
+
 def trestle_line():
     sys.path.insert(0, os.path.join(ROOT, "lib"))
     import oscal_check
@@ -48,6 +59,8 @@ def main(argv):
         print(trestle_line())
     if "mutants" in want and finish(start(STEPS["mutants"])) != 0:
         red.append("mutants")
+    if not argv and not spec_ok():
+        red.append("spec")
     for name in red:
         print("RED: %s" % name, file=sys.stderr)
     print("check wall: %d ms" % int((time.time() - began) * 1000))

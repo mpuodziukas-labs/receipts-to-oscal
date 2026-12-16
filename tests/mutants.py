@@ -75,6 +75,7 @@ def start(work, label, selftest, edit=None):
 
 
 def main():
+    # covers: R13
     with tempfile.TemporaryDirectory() as work:
         controls = [(s, start(work, "control-" + s, s)) for s in SELFTESTS]
         bad_controls = []
