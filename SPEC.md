@@ -54,29 +54,29 @@ Each requirement has one ID and names the command whose output decides it. A tes
 
 ## Edge cases
 
-| case | expected | requirement |
-|---|---|---|
-| no receipt for a mapped control | not-assessed, state not-satisfied, never satisfied | R2 |
-| receipt exactly 168 hours old | still fresh | R3 |
-| receipt dated in the future | not-satisfied | R3 |
-| one gate failing, another missing | not-satisfied (failure outranks gap) | R3 |
-| empty receipts directory | exit 2, no document | R5 |
-| every control satisfied under `--require-all` | exit 0 | R6 |
-| one flipped `not-satisfied` in a copy | `oscal-verify` exit 1 | R10 |
-| trestle not installed | `trestle: SKIPPED (not installed)` | R12 |
+| command | case | expected | requirement |
+|---|---|---|---|
+| `python3 tests/selftest_convert.py` | no receipt for a mapped control | not-assessed, state not-satisfied, never satisfied | R2 |
+| `python3 tests/selftest_convert.py` | receipt exactly 168 hours old | still fresh | R3 |
+| `python3 tests/selftest_convert.py` | receipt dated in the future | not-satisfied | R3 |
+| `python3 tests/selftest_convert.py` | one gate failing, another missing | not-satisfied (failure outranks gap) | R3 |
+| `python3 tests/selftest_convert.py` | empty receipts directory | exit 2, no document | R5 |
+| `python3 tests/selftest_convert.py` | every control satisfied under `--require-all` | exit 0 | R6 |
+| `python3 tests/selftest_verify.py` | one flipped `not-satisfied` in a copy | `oscal-verify` exit 1 | R10 |
+| `python3 tests/selftest_validate.py` | trestle not installed | `trestle: SKIPPED (not installed)` | R12 |
 
 ## Failure modes (pre-mortem)
 
 Assume the repo was found misleading six months from now. The likely causes, and the check that prevents each:
 
-| cause | check |
-|---|---|
-| a gap counted as a pass | mutant `gap-counts-as-satisfied` is killed (R13); missing-receipt test (R2) |
-| a stale or failing receipt left looking current | mutants `stale-ignored` and `rc-ignored` are killed (R13) |
-| an edited document still verifies | tamper tests plus mutants `head-ignores-findings` and `link-hash-unchecked` (R10, R13) |
-| the optional validator reported as run when it was skipped | mutant `skipped-trestle-says-valid` is killed (R12, R13) |
-| the example output drifts from the code | regeneration is compared byte for byte (R7) |
-| a requirement loses its test | the spec step of `check.py` goes red (R16) |
+| command | cause | check |
+|---|---|---|
+| `python3 tests/mutants.py` | a gap counted as a pass | mutant `gap-counts-as-satisfied` is killed (R13); missing-receipt test (R2) |
+| `python3 tests/mutants.py` | a stale or failing receipt left looking current | mutants `stale-ignored` and `rc-ignored` are killed (R13) |
+| `python3 tests/mutants.py` | an edited document still verifies | tamper tests plus mutants `head-ignores-findings` and `link-hash-unchecked` (R10, R13) |
+| `python3 tests/mutants.py` | the optional validator reported as run when it was skipped | mutant `skipped-trestle-says-valid` is killed (R12, R13) |
+| `python3 tests/golden.py` | the example output drifts from the code | regeneration is compared byte for byte (R7) |
+| `python3 tools/spec_trace.py` | a requirement loses its test | the spec step of `check.py` goes red (R16) |
 
 ## Traceability
 
