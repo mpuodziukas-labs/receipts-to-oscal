@@ -1,6 +1,28 @@
 # receipts-to-oscal
 
-Shows: gate receipts become an OSCAL 1.1.x assessment-results document with a hash chain over the evidence, and the verifier exits 1 on any tamper. The verifier exits 1 on each tamper case in `tests/selftest_verify.py` (edited, reordered or deleted observations, findings, metadata and chain values, and edited receipt files when `--receipts` is given). Replacing the whole chain plus the receipts is not detected without an external anchor; see [docs/LIMITS.md](docs/LIMITS.md). Run it in 60s: `bash check.sh`.
+Shows: gate receipts become an OSCAL 1.1.x assessment-results document with a hash chain over the evidence, and the verifier exits 1 on any tamper. The verifier exits 1 on each tamper case in `tests/selftest_verify.py`. Those cases are edited, reordered or deleted observations, findings, metadata and chain values, and edited receipt files when `--receipts` is given. Replacing the whole chain plus the receipts is not detected without an external anchor; see [docs/LIMITS.md](docs/LIMITS.md). Run it in 60s: `bash check.sh`.
+
+<!-- if-then:begin sha=9bf017ad -->
+Converts gate receipts to OSCAL and marks failed, stale or missing evidence unmet.
+
+| if | then | expect |
+|---|---|---|
+| you want to see bundled receipts with one failing, one stale and one missing control exit 1 under require-all | run `bash scripts/planted-demo.sh` | exit 1, last lines below |
+
+```text
+not-satisfied NIST-800-53r5  RA-5         rc-nonzero
+not-assessed  NIST-AI-RMF    MEASURE 2.1  no-receipt
+satisfied     NIST-AI-RMF    MEASURE 2.5  ok
+not-satisfied NIST-AI-RMF    MEASURE 2.7  stale
+receipts: 7, controls: 8: satisfied 5, not-satisfied 2, not-assessed 1
+```
+
+| caught | limit |
+|---|---|
+| RA-5 not-satisfied rc-nonzero; MEASURE 2.7 not-satisfied stale; MEASURE 2.1 not-assessed no-receipt; receipts: 7, controls: 8: satisfied 5, not-satisfied 2, not-assessed 1 | The receipt chain proves integrity only, not authenticity; nothing is signed. |
+
+Exit 1 here is the gate holding this repo's own planted cases. It does not grade any other result.
+<!-- if-then:end -->
 
 Turns the receipts your automated gates already write (gate name, exit code, timestamp, commit sha)
 into an OSCAL 1.1.x assessment-results document, with a hash chain over the evidence and a verifier
@@ -11,7 +33,7 @@ controls they are mapped to. It does not say a control is implemented, effective
 
 ## The failure it targets
 
-A control is marked as evidenced by a screenshot or pasted log that nobody can re-derive and whose age is unknown. The step this repo adds sits between "the gate ran" and "the control has evidence": the receipt, its age, its hash, and a machine-readable statement of which controls it supports and which have nothing.
+A control is marked as evidenced by a screenshot or pasted log that nobody can re-derive and whose age is unknown. The step this repo adds sits between "the gate ran" and "the control has evidence". It gives the receipt, its age, its hash, and a machine-readable statement of which controls it supports and which have nothing.
 
 ## Quickstart
 
